@@ -91,10 +91,13 @@ const oHTML=`<div class="ltw"><div class="lt gh" aria-hidden="true"><span>B</spa
 oca.innerHTML=oHTML;ocb.innerHTML=oHTML;
 let step=0,closed=false;
 const CLAIM="PRIMEIRO WELLNESS CLUB PARA EMPRESÁRIOS DO BRASIL";
-const po=Pend($("#pend"),open,{px:.5,th0:-1.15,live:false,L:(W,H)=>Math.min(W*.44,230),damp:.25,clip:$("#olb"),onTap(){
+const DESK=()=>matchMedia("(min-width:900px)").matches;
+const po=Pend($("#pend"),open,{px:.5,th0:-1.15,live:false,L:(W,H)=>W>=900?Math.min(H*.42,380):Math.min(W*.44,230),damp:.25,clip:$("#olb"),onTap:openTap});
+function openTap(){
  if(step===0){step=1;open.classList.add("s1");scramble($$(".claim",open),CLAIM,1500);$$(".tip",open).forEach(t=>t.textContent="toque de novo para soltar o pêndulo")}
  else if(step===1){step=2;$$(".tip",open).forEach(t=>t.textContent="");po.release(-1.15);setTimeout(closeOpen,RM?300:1500)}
-}});
+}
+if(DESK()){setTimeout(openTap,RM?100:700);setTimeout(openTap,RM?400:3300)}
 function closeOpen(){
  if(closed)return;closed=true;open.classList.add("go");document.body.classList.remove("lock");
  $("#menu").classList.add("on");setTimeout(()=>open.remove(),1400);
@@ -113,6 +116,18 @@ ACTS.forEach(([t,i,h,p])=>{const a=el("a","btn"+(p?" pri":""),`<span>${t}</span>
 $("#cts").append(...[ACTS[0],ACTS[3],ACTS[4]].map(([t,i,h],k)=>{const a=el("a","btn"+(k?"":" pri"),`<span>${t}</span>${icon(i)}`);a.href=h;a.target="_blank";a.rel="noopener";return a}));
 /* palavras */
 {const ws=$$("#pills span");let i=0;ws[0].classList.add("on");setInterval(()=>{ws[i].classList.remove("on");i=(i+1)%ws.length;ws[i].classList.add("on")},2000)}
+/* fundo do inicio no desktop: fotos em carrossel */
+{const H=[["h-force","Body Force"],["h-pilates","Pilates"],["h-studio","Body Studio"],["h-reformer","Pilates Reformer"],["h-arsenal","Body Force"]],hb=$("#hbg");let made=false;
+ function make(){if(made||!DESK())return;made=true;
+  hb.innerHTML=H.map((x,i)=>`<img src="img/${x[0]}.webp" alt="" class="${i?"":"on"}">`).join("")+`<div class="veil"></div><div class="hcap" id="hcap">${H[0][1]}</div><div class="hbar"><i id="hbi"></i></div>`;
+  const im=$$("img",hb),DUR=5200;let c=0,t0=performance.now(),vis=true;
+  new IntersectionObserver(es=>vis=es[0].isIntersecting).observe(hb);
+  function next(){const p=im[c];c=(c+1)%im.length;const n=im[c];
+   n.style.transition="none";n.className="";void n.offsetWidth;n.style.transition="";n.className="on";p.className="out";
+   $("#hcap").textContent=H[c][1];t0=performance.now()}
+  (function f(now){if(vis&&!RM&&DESK()){const k=(now-t0)/DUR;$("#hbi").style.width=clamp(k)*100+"%";if(k>=1)next()}else t0=now-0;requestAnimationFrame(f)})(t0);
+ }
+ make();matchMedia("(min-width:900px)").addEventListener("change",make)}
 /* status ao vivo */
 function live(){const d=nowFz(),m=d.getHours()*60+d.getMinutes(),s=statusAt(dtype(d.getDay()),m),l=$("#live");l.classList.toggle("off",!s.open);
  $("#livet").textContent=s.open?s.msg:(s.msg.startsWith("Domingo")||s.msg.startsWith("Fechado por")?s.msg+", abre "+nextOpen(d,m):s.msg)}
@@ -120,7 +135,7 @@ live();setInterval(live,60000);
 /* ---------- menu ---------- */
 const menu=$("#menu");
 const secs=$$("main > section");
-secs.forEach(s=>{if(["acoes","circuito","painel","dia","espacos","contato"].includes(s.id)){const a=el("a","",icon(s.dataset.ic));a.href="#"+s.id;a.setAttribute("aria-label",s.dataset.name);a.dataset.t=s.id;menu.appendChild(a)}});
+secs.forEach(s=>{if(["acoes","circuito","painel","dia","espacos","contato"].includes(s.id)){const a=el("a","",icon(s.dataset.ic)+`<span class="lbl">${s.dataset.name}</span>`);a.href="#"+s.id;a.setAttribute("aria-label",s.dataset.name);a.dataset.t=s.id;menu.appendChild(a)}});
 menu.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();const t=$("#"+a.dataset.t);window.scrollTo({top:t.getBoundingClientRect().top+scrollY-(t.id==="mani"?0:8),behavior:RM?"auto":"smooth"})});
 secs.forEach((s,i)=>s.style.zIndex=i+1);
 /* revelar e secao ativa */
@@ -129,7 +144,7 @@ $$(".rv").forEach((e,i)=>{e.style.transitionDelay=(i%4)*60+"ms";rvIO.observe(e)}
 let curSay=secs[0].dataset.say,curId="acoes",curDark=false;
 const actIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){curSay=e.target.dataset.say||"";curId=e.target.id;
  $$("a",menu).forEach(a=>a.classList.toggle("act",a.dataset.t===e.target.id||(e.target.id==="tec"&&a.dataset.t==="espacos")||(["mani"].includes(e.target.id)&&a.dataset.t==="acoes")||(["eco","fases"].includes(e.target.id)&&a.dataset.t==="painel")||(["net","quem"].includes(e.target.id)&&a.dataset.t==="contato")));
- const b=e.target.classList.contains("b");curDark=b;menu.classList.toggle("dk",b);if(mst){}}}),{rootMargin:"-8% 0px -85% 0px"});
+ const b=e.target.classList.contains("b");curDark=b;menu.classList.toggle("dk",b||(e.target.id==="acoes"&&DESK()));if(mst){}}}),{rootMargin:"-8% 0px -85% 0px"});
 secs.forEach(s=>actIO.observe(s));
 /* mascote */
 const mas=$("#mas"),masb=$("#masb");let mst=false;
@@ -271,7 +286,7 @@ addEventListener("scroll",function f(){if(scrollY>500){startMascot();removeEvent
  D.forEach(([n,im,t],i)=>{const [a,...b]=n.split(" ");const s=el("div","sp",`<img src="img/${im}.webp" alt="${n}" loading="lazy"><div class="nm"><span>${a}</span> <b>${b.join(" ")}</b></div><div class="pl">${icon("plus")}</div><div class="tx"><b>${n}</b><span>${t}</span></div>`);
   s.onclick=()=>s.classList.toggle("open");rail.appendChild(s);dots.appendChild(el("i"))});
  const cards=$$(".sp",rail);let tk=false;
- function upd(){tk=false;const r=rail.getBoundingClientRect(),cx=r.left+r.width/2;let best=0,bd=1e9;
+ function upd(){tk=false;if(DESK()){cards.forEach(c=>{c.style.transform="";c.style.opacity=""});$$("i",dots).forEach(x=>x.classList.remove("on"));return}const r=rail.getBoundingClientRect(),cx=r.left+r.width/2;let best=0,bd=1e9;
   cards.forEach((c,i)=>{const q=c.getBoundingClientRect(),d=(q.left+q.width/2-cx)/q.width;if(Math.abs(d)<bd){bd=Math.abs(d);best=i}
    c.style.transform=`rotateY(${clamp(-d*22,-40,40)}deg) scale(${1-Math.min(1,Math.abs(d))*.08})`;c.style.opacity=1-Math.min(1,Math.abs(d))*.4});
   $$("i",dots).forEach((x,i)=>x.classList.toggle("on",i===best))}
