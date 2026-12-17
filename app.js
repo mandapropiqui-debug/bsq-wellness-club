@@ -107,27 +107,27 @@ skip.addEventListener("pointerdown",e=>e.stopPropagation());
 /* ---------- build: acoes ---------- */
 const ACTS=[
  ["Quero conhecer o clube","whatsapp-logo",wa(["Olá, BSQ Wellness Club!","","Quero conhecer o clube.","Vi a página de vocês e gostaria de entender como funciona."]),1],
- ["Agendar uma visita","whatsapp-logo",wa(["Olá, BSQ Wellness Club!","","Quero agendar uma visita ao clube."])],
+ ["Agendar uma visita","whatsapp-logo",wa(["Olá, BSQ Wellness Club!","","Quero agendar uma visita ao clube."]),0,"Agendar visita"],
  ["Falar com o clube","whatsapp-logo",wa(["Olá, BSQ Wellness Club!","","Tenho uma dúvida e gostaria de falar com o clube."])],
  ["Como chegar","map-pin",MAPS],
- ["@bsqclube no Instagram","instagram-logo",IG]
+ ["@bsqclube no Instagram","instagram-logo",IG,0,"@bsqclube"]
 ];
-ACTS.forEach(([t,i,h,p])=>{const a=el("a","btn"+(p?" pri":""),`<span>${t}</span>${icon(i)}`);a.href=h;a.target="_blank";a.rel="noopener";$("#acts").appendChild(a)});
+ACTS.forEach(([t,i,h,p,s])=>{const a=el("a","btn"+(p?" pri":""),`<span>${s?`<span class="fl">${t}</span><span class="sh">${s}</span>`:t}</span>${icon(i)}`);a.href=h;a.target="_blank";a.rel="noopener";$("#acts").appendChild(a)});
 $("#cts").append(...[ACTS[0],ACTS[3],ACTS[4]].map(([t,i,h],k)=>{const a=el("a","btn"+(k?"":" pri"),`<span>${t}</span>${icon(i)}`);a.href=h;a.target="_blank";a.rel="noopener";return a}));
 /* palavras */
 {const ws=$$("#pills span");let i=0;ws[0].classList.add("on");setInterval(()=>{ws[i].classList.remove("on");i=(i+1)%ws.length;ws[i].classList.add("on")},2000)}
 /* fundo do inicio no desktop: fotos em carrossel */
-{const H=[["h-force","Body Force"],["h-pilates","Pilates"],["h-studio","Body Studio"],["h-reformer","Pilates Reformer"],["h-arsenal","Body Force"]],hb=$("#hbg");let made=false;
- function make(){if(made||!DESK())return;made=true;
-  hb.innerHTML=H.map((x,i)=>`<img src="img/${x[0]}.webp" alt="" class="${i?"":"on"}">`).join("")+`<div class="veil"></div><div class="hcap" id="hcap">${H[0][1]}</div><div class="hbar"><i id="hbi"></i></div>`;
+{const D=DESK(),H=(D?[["h-reformer","Pilates Reformer"],["h-force","Body Force"],["h-pilates","Pilates"],["h-studio","Body Studio"],["h-arsenal","Body Force"]]:[["pilates4","Pilates Reformer"],["force3","Body Force"],["pilates5","Pilates"],["plank","Body Studio"],["force1","Body Force"]]),hb=$("#hbg");let made=false;
+ function make(){if(made)return;made=true;
+  hb.innerHTML=H.map((x,i)=>`<img src="img/${x[0]}.webp" alt="" class="${i?"":"on"}">`).join("")+`<div class="veil"></div><div class="hcap" id="hcap">${H[0][1]}</div><div class="hbar"><i id="hbi"></i></div><div class="hsegs">${H.map(()=>"<i><b></b></i>").join("")}</div>`;const sg=$$(".hsegs b",hb);
   const im=$$("img",hb),DUR=5200;let c=0,t0=performance.now(),vis=true;
   new IntersectionObserver(es=>vis=es[0].isIntersecting).observe(hb);
   function next(){const p=im[c];c=(c+1)%im.length;const n=im[c];
    n.style.transition="none";n.className="";void n.offsetWidth;n.style.transition="";n.className="on";p.className="out";
-   $("#hcap").textContent=H[c][1];t0=performance.now()}
-  (function f(now){if(vis&&!RM&&DESK()){const k=(now-t0)/DUR;$("#hbi").style.width=clamp(k)*100+"%";if(k>=1)next()}else t0=now-0;requestAnimationFrame(f)})(t0);
+   $("#hcap").textContent=H[c][1];sg.forEach((x,i)=>x.style.width=i<c?"100%":"0");t0=performance.now()}
+  (function f(now){if(vis&&!RM){const k=(now-t0)/DUR;$("#hbi").style.width=sg[c].style.width=clamp(k)*100+"%";if(k>=1)next()}else t0=now-0;requestAnimationFrame(f)})(t0);
  }
- make();matchMedia("(min-width:900px)").addEventListener("change",make)}
+ make()}
 /* status ao vivo */
 function live(){const d=nowFz(),m=d.getHours()*60+d.getMinutes(),s=statusAt(dtype(d.getDay()),m),l=$("#live");l.classList.toggle("off",!s.open);
  $("#livet").textContent=s.open?s.msg:(s.msg.startsWith("Domingo")||s.msg.startsWith("Fechado por")?s.msg+", abre "+nextOpen(d,m):s.msg)}
@@ -144,7 +144,7 @@ $$(".rv").forEach((e,i)=>{e.style.transitionDelay=(i%4)*60+"ms";rvIO.observe(e)}
 let curSay=secs[0].dataset.say,curId="acoes",curDark=false;
 const actIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){curSay=e.target.dataset.say||"";curId=e.target.id;
  $$("a",menu).forEach(a=>a.classList.toggle("act",a.dataset.t===e.target.id||(e.target.id==="tec"&&a.dataset.t==="espacos")||(["mani"].includes(e.target.id)&&a.dataset.t==="acoes")||(["eco","fases"].includes(e.target.id)&&a.dataset.t==="painel")||(["net","quem"].includes(e.target.id)&&a.dataset.t==="contato")));
- const b=e.target.classList.contains("b");curDark=b;menu.classList.toggle("dk",b||(e.target.id==="acoes"&&DESK()));if(mst){}}}),{rootMargin:"-8% 0px -85% 0px"});
+ const b=e.target.classList.contains("b");curDark=b;menu.classList.toggle("dk",b||e.target.id==="acoes");if(mst){}}}),{rootMargin:"-8% 0px -85% 0px"});
 secs.forEach(s=>actIO.observe(s));
 /* mascote */
 const mas=$("#mas"),masb=$("#masb");let mst=false;
